@@ -46,6 +46,7 @@ class ReorderableWrap extends StatefulWidget {
     this.buildItemsContainer,
     this.buildDraggableFeedback,
     this.needsLongPressDraggable = true,
+    this.mergeChildSemantics = true,
     this.alignment = WrapAlignment.start,
     this.spacing = 0.0,
     this.runAlignment = WrapAlignment.start,
@@ -117,6 +118,14 @@ class ReorderableWrap extends StatefulWidget {
   /// The flag of whether needs long press to trigger dragging mode.
   /// true means it needs long press and false means no need.
   final bool needsLongPressDraggable;
+
+  /// Whether each child is merged into a single semantics node.
+  ///
+  /// true (the default) merges everything inside a child into one node, so
+  /// buttons and text fields inside it have no nodes of their own. false
+  /// keeps the child's own semantics nodes and gives each child a container
+  /// node that carries the move actions.
+  final bool mergeChildSemantics;
 
   /// How the children within a run should be places in the main axis.
   ///
@@ -290,6 +299,7 @@ class _ReorderableWrapState extends State<ReorderableWrap> {
           buildItemsContainer: widget.buildItemsContainer,
           buildDraggableFeedback: widget.buildDraggableFeedback,
           needsLongPressDraggable: widget.needsLongPressDraggable,
+          mergeChildSemantics: widget.mergeChildSemantics,
           alignment: widget.alignment,
           spacing: widget.spacing,
           runAlignment: widget.runAlignment,
@@ -336,6 +346,7 @@ class _ReorderableWrapContent extends StatefulWidget {
     required this.buildItemsContainer,
     required this.buildDraggableFeedback,
     required this.needsLongPressDraggable,
+    required this.mergeChildSemantics,
     required this.alignment,
     required this.spacing,
     required this.runAlignment,
@@ -367,6 +378,7 @@ class _ReorderableWrapContent extends StatefulWidget {
   final BuildItemsContainer? buildItemsContainer;
   final BuildDraggableFeedback? buildDraggableFeedback;
   final bool needsLongPressDraggable;
+  final bool mergeChildSemantics;
 
   final WrapAlignment alignment;
   final double spacing;
@@ -766,12 +778,14 @@ class _ReorderableWrapContentState extends State<_ReorderableWrapContent>
       //
       // We also apply the relevant custom accessibility actions for moving the item
       // up, down, to the start, and to the end of the list.
-      return MergeSemantics(
-        child: Semantics(
-          customSemanticsActions: semanticsActions,
-          child: toWrap,
-        ),
+      final Widget withActions = Semantics(
+        container: !widget.mergeChildSemantics,
+        customSemanticsActions: semanticsActions,
+        child: toWrap,
       );
+      return widget.mergeChildSemantics
+          ? MergeSemantics(child: withActions)
+          : withActions;
 //      return KeyedSubtree(
 //        key: keyIndexGlobalKey,
 //        child: MergeSemantics(
