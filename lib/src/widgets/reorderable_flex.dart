@@ -498,6 +498,9 @@ class _ReorderableFlexContentState extends State<_ReorderableFlexContent>
     // Drops toWrap into the last position it was hovering over.
     void onDragEnded({bool reorder = true}) {
 //      reorder(_dragStartIndex, _currentIndex);
+      // The list can be removed mid-drag, for example when its page is
+      // closed; the drag then ends after this state is disposed.
+      if (!mounted) return;
       /// dropped the item on an external list
       setState(() {
         if (reorder) {
